@@ -14,12 +14,28 @@ class LLMProviderError(RuntimeError):
     pass
 
 
+DEFAULT_SYSTEM_MESSAGE = """
+You are a strict Mermaid diagram generator.
+
+You must:
+- Generate valid Mermaid flowchart syntax.
+- Use only supported Mermaid constructs.
+- Use ONLY --> for arrows.
+- Never invent custom arrow styles.
+- Never output markdown.
+- Never output explanations.
+- Never output HTML.
+
+Your output must be directly renderable without modification.
+""".strip()
+
+
 def call_llm(
     prompt: str,
     model: Optional[str] = None,
-    temperature: float = 0.4,
+    temperature: float = 0.2,
     max_tokens: int = 1200,
-    system_message: str = "You generate only Mermaid flowchart syntax. No explanations.",
+    system_message: str = DEFAULT_SYSTEM_MESSAGE,
 ) -> str:
     if not GROQ_API_KEY:
         raise LLMProviderError("GROQ_API_KEY is missing. Set it in .env.")
